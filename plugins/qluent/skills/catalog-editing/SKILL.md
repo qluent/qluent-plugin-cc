@@ -40,6 +40,20 @@ catalog is compiled from.
 3. **Start from a clean branch** off the repository's default branch, with no
    uncommitted change to the catalog file.
 
+4. **Check the file is what is live.** Write the live catalog somewhere else
+   and compare; never pull over the file itself.
+
+   ```bash
+   qluent catalog pull -o /tmp/live_catalog.yml
+   diff /tmp/live_catalog.yml query_catalog.yml
+   ```
+
+   The two can differ in comments and layout, which are not stored. If they
+   differ in content on the default branch, the live catalog was changed
+   outside the repository or a deploy has not run. Stop and tell the user
+   before editing: a change built on a stale file undoes the other one when it
+   is deployed.
+
 ## The loop
 
 1. **Read the file before changing it.** Find an item of the same kind as the
@@ -47,11 +61,19 @@ catalog is compiled from.
    base, a metric and a dimension look like in this project; do not invent
    fields it does not already use.
 
-2. **Make the smallest change that does the job.** Leave the order, spacing
+2. **Look at the data before you write a filter on it.** When the change
+   compares a column with a value (`order_status = 'delivered'`), find out what
+   values the column really holds first. Run a composed query that groups an
+   existing metric by that column; the `compose-authoring` skill says how. Do
+   not guess a value from the column's name: `'delivered'`, `'Delivered'` and
+   `'DELIVERED'` all load cleanly and at most one of them counts anything. If
+   you cannot run the query, say so, and say which value you assumed.
+
+3. **Make the smallest change that does the job.** Leave the order, spacing
    and comments of everything else alone, so the pull request shows only what
    changed.
 
-3. **Check it.**
+4. **Check it.**
 
    ```bash
    qluent catalog validate --json-output
@@ -62,16 +84,20 @@ catalog is compiled from.
    `problems` lists what is wrong, each naming the item, and the command exits
    1. Fix the file and run it again until it is clean.
 
-4. **Say what the check does not cover.** A clean result means the catalog
+5. **Say what the check does not cover.** A clean result means the catalog
    loads: names resolve and the pieces fit. It does not mean a metric returns
    the right number. Tell the user that, and what you would compare it against
    once it is live.
 
-5. **Show the change and hand it over.** Show `git diff` for the file, commit
-   it with a message that says what changed in the catalog, and open a pull
-   request when the user wants one. The message of the commit that is
-   deployed becomes the summary of the catalog version in the app's history,
-   so write it for that reader.
+6. **Show the change and hand it over.** Show `git diff` for the file, then
+   commit it on the branch with a message that says what changed in the
+   catalog. Do not leave a checked change uncommitted: the branch is how it is
+   handed over. The message of the commit that is deployed becomes the summary
+   of the catalog version in the app's history, so write it for that reader.
+
+   Push the branch and open a pull request when the user wants one. If the
+   repository has no remote, there is nowhere to send it: say so, and that the
+   change stays on the local branch until there is.
 
 ## What you must not do
 
@@ -81,18 +107,10 @@ catalog is compiled from.
   push is their call, and they run it themselves.
 - **Do not pass `--allow-invalid`.** A catalog with problems is refused for a
   reason.
-- **Do not run `qluent catalog pull` over uncommitted work.** It rewrites the
+- **Do not run `qluent catalog pull` onto the catalog file.** It rewrites the
   file from the live catalog, and the comments and hand formatting in the file
-  are not part of what is stored, so they are lost. To compare the file with
-  what is live without touching it, write the live copy somewhere else:
-
-  ```bash
-  qluent catalog pull -o /tmp/live_catalog.yml
-  ```
-
-  If the two differ on a clean default branch, the live catalog was changed
-  outside the repository or a deploy has not run. Stop and tell the user
-  before editing.
+  are not part of what is stored, so they are lost, along with any uncommitted
+  work. Always give it another path with `-o`, as in "Before you start".
 
 ## Writing YAML that means what you intend
 
