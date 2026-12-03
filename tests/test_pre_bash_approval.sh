@@ -266,6 +266,8 @@ assert_prompts "echo alone is not qluent work" \
 #    project's live catalog.
 assert_approved "catalog validate" \
 'qluent catalog validate --json-output'
+assert_approved "catalog status" \
+'qluent catalog status --json-output'
 assert_approved "catalog validate of a named file" \
 'qluent catalog validate catalogs/query_catalog.yml --json-output'
 assert_prompts "catalog push" \
