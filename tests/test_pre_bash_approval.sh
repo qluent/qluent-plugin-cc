@@ -260,6 +260,56 @@ echo "$(whoami)"'
 assert_prompts "echo alone is not qluent work" \
 'echo "--- derived dims ---"'
 
+# 4. Catalog editing (skills/catalog-editing). Checking a catalog file is
+#    read-only and approved; the two commands that write somewhere are not:
+#    `pull` overwrites a file in the user's repository and `push` replaces the
+#    project's live catalog.
+assert_approved "catalog validate" \
+'qluent catalog validate --json-output'
+assert_approved "catalog validate of a named file" \
+'qluent catalog validate catalogs/query_catalog.yml --json-output'
+assert_prompts "catalog push" \
+'qluent catalog push'
+assert_prompts "catalog push with options" \
+'qluent catalog push --allow-invalid --summary "x"'
+assert_prompts "catalog push with a quoted subcommand" \
+'qluent catalog "push"'
+assert_prompts "catalog push with extra spaces" \
+'qluent  catalog   push'
+assert_prompts "catalog pull overwrites a file" \
+'qluent catalog pull'
+assert_prompts "catalog pull to a chosen path" \
+'qluent catalog pull -o /etc/hosts'
+# Bash rewrites words before qluent sees them, so each of these runs a push
+# or a pull although the text does not say so.
+assert_prompts "catalog push spelled with a backslash" \
+'qluent catalog pu\sh'
+assert_prompts "catalog push spelled with empty quotes" \
+"qluent catalog pu''sh"
+assert_prompts "catalog push spelled with a quoted middle" \
+'qluent catalog pu"s"h'
+assert_prompts "catalog push spelled with a quoted start" \
+'qluent catalog "pu"sh'
+assert_prompts "catalog push spelled with braces" \
+'qluent catalog pu{sh,}'
+assert_prompts "catalog push spelled with a glob" \
+'qluent catalog p[u]sh'
+assert_prompts "catalog group spelled with a backslash" \
+'qluent cat\alog push'
+assert_prompts "catalog group spelled with braces" \
+'qluent c{atalog,} pull'
+assert_prompts "catalog push with both words quoted" \
+'qluent "catalog" '"'"'push'"'"''
+assert_prompts "catalog push with ANSI-C quoting" \
+"qluent catalog \$'push'"
+assert_prompts "catalog push continued onto a second line" \
+'qluent catalog \
+push'
+assert_approved "an option value in quotes is still approved" \
+'qluent trees trend revenue --period="last week" --json-output'
+assert_approved "the compiled catalog read is still approved" \
+'qluent catalog --json-output'
+
 if [ "$fail_count" -gt 0 ]; then
   echo "FAIL: $fail_count of $((pass_count + fail_count)) approval cases behaved incorrectly" >&2
   exit 1

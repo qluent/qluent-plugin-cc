@@ -99,6 +99,25 @@ analysis and RCA. Follow-ups on NL queries continue via the returned thread:
 Requires a qluent CLI release that includes `qluent query` from
 `qluent-cli#92`.
 
+## Changing the catalog from a repository
+
+If your project's query catalog is kept as a file in a repository, ask for the
+change in plain words:
+
+```
+Add a metric for delivered orders to the catalog
+```
+
+The `catalog-editing` skill edits `query_catalog.yml`, checks it with
+`qluent catalog validate`, and proposes the change as a pull request. It never
+makes a catalog live: that is your repository's deploy, on merge. Running
+`qluent catalog pull` or `qluent catalog push` from a session always asks you
+first.
+
+Requires qluent CLI 0.1.23 or later, and a project whose owner has handed the
+catalog over to a repository. See `docs/catalog-in-git.md` in
+[qluent-cli](https://github.com/qluent/qluent-cli) for that setup.
+
 ## License
 
 MIT
