@@ -8,7 +8,7 @@ with the connected catalog; add metric trees when you need governed RCA.
 Install the CLI and log in:
 
 ```bash
-npm install -g @qluent/cli
+npm install -g @qluent/cli --allow-scripts=@qluent/cli
 qluent login
 ```
 

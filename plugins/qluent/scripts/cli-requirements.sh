@@ -14,8 +14,11 @@
 # The minimum CLI version that supports composed plans.
 QLUENT_MIN_CLI_VERSION="0.1.18"
 
-# The command that installs or upgrades it.
-QLUENT_CLI_UPGRADE_COMMAND="npm install -g @qluent/cli"
+# The command that installs or upgrades it. `--allow-scripts` lets the package
+# download its binary: npm 12 and later skip that step without it, and the
+# installed `qluent` then reports that its binary is missing. Earlier npm
+# versions accept the flag and run the step either way.
+QLUENT_CLI_UPGRADE_COMMAND="npm install -g @qluent/cli --allow-scripts=@qluent/cli"
 
 # Print the installed CLI's version (bare "X.Y.Z"), or nothing when it cannot
 # be determined — a CLI too old to support `--version`, or one that fails.

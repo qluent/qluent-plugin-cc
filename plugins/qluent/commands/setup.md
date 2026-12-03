@@ -23,7 +23,7 @@ If qluent is not found:
 - If the user chooses install, run:
 
 ```bash
-npm install -g @qluent/cli
+npm install -g @qluent/cli --allow-scripts=@qluent/cli
 ```
 
 - Then verify:
@@ -31,6 +31,10 @@ npm install -g @qluent/cli
 ```bash
 which qluent
 ```
+
+`--allow-scripts` lets the package download the `qluent` binary; npm 12 and
+later skip that step without it. If `qluent` reports that its binary is
+missing, the install was run without the flag: run the command above again.
 
 If installation fails or the user skips, stop here and report that qluent is not installed.
 
@@ -56,7 +60,7 @@ Compare against the minimum declared in
 
   ```text
   qluent CLI <found> detected; composed plans need 0.1.18+.
-  Run `npm install -g @qluent/cli` to upgrade.
+  Run `npm install -g @qluent/cli --allow-scripts=@qluent/cli` to upgrade.
   ```
 
 - **`--version` fails or prints nothing recognizable** — the CLI is older than
