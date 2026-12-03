@@ -66,8 +66,13 @@ catalog is compiled from.
    values the column really holds first. Run a composed query that groups an
    existing metric by that column; the `compose-authoring` skill says how. Do
    not guess a value from the column's name: `'delivered'`, `'Delivered'` and
-   `'DELIVERED'` all load cleanly and at most one of them counts anything. If
-   you cannot run the query, say so, and say which value you assumed.
+   `'DELIVERED'` all load cleanly and at most one of them counts anything.
+
+   If you cannot run the query, do not write the value anyway. A wrong value
+   is not caught by the check, and it leaves rows out without any sign that it
+   did. Stop and ask the user for the exact value, or for the query's result.
+   Only when they give it, or tell you to go ahead on an assumption, write the
+   filter, and name the assumed value in what you hand over.
 
 3. **Make the smallest change that does the job.** Leave the order, spacing
    and comments of everything else alone, so the pull request shows only what
