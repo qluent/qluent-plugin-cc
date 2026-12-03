@@ -67,6 +67,14 @@ If an investigation returns `analysis_run_uuid`, treat that persisted
 AnalysisRun id as the durable handle for summaries, reports, and follow-up
 analysis. The detailed handle rules live in the `qluent-interpretation` skill.
 
+## Changing the catalog
+
+When the user wants something added to or fixed in the query catalog, and the
+catalog is kept as a file in their repository, follow the `catalog-editing`
+skill: edit the file, check it, and propose it as a pull request. Do not
+restate its steps here. A catalog that is edited in the app is changed there,
+not from a session.
+
 ## Protocol — see the qluent-interpretation skill
 
 All metric values, deltas, decompositions, segment rankings, elasticity

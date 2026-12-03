@@ -32,6 +32,10 @@
 #   question=$(command cat <<'QLUENT_QUERY' ... QLUENT_QUERY )
 #   answer=$(command cat <<'QLUENT_ANSWER' ... QLUENT_ANSWER )
 #
+# `qluent catalog pull` and `qluent catalog push` are the exception to
+# "qluent <args>": they write outside the session workspace (a file in the
+# user's repository, the project's live catalog), so they always prompt.
+#
 # Two properties make this safe to approve wholesale:
 #
 #   * Redirect and `tee` targets must be a file inside the session workspace
@@ -113,7 +117,18 @@ is_qluent_line() {
     qluent|'qluent '*) ;;
     *) return 1 ;;
   esac
+  is_catalog_write "$args" && return 1
   args_are_inert "$args"
+}
+
+# True for `qluent catalog pull` and `qluent catalog push`, the two qluent
+# commands that change something outside the session workspace: `pull` writes
+# (and overwrites) a file wherever it is pointed, and `push` replaces the
+# project's live catalog. Neither is approved here, so the user sees each one.
+# Quotes are dropped before matching so `catalog "push"` is not a way round.
+is_catalog_write() {
+  local bare="${1//[\"\']/}"
+  [[ "$bare" =~ ^qluent[[:space:]](.*[[:space:]])?catalog[[:space:]](.*[[:space:]])?(pull|push)([[:space:]]|$) ]]
 }
 
 # True for `jq '<filter>' "$QLUENT_DIR/<name>.json"` -- a read of our own file.

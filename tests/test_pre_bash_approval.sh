@@ -260,6 +260,29 @@ echo "$(whoami)"'
 assert_prompts "echo alone is not qluent work" \
 'echo "--- derived dims ---"'
 
+# 4. Catalog editing (skills/catalog-editing). Checking a catalog file is
+#    read-only and approved; the two commands that write somewhere are not:
+#    `pull` overwrites a file in the user's repository and `push` replaces the
+#    project's live catalog.
+assert_approved "catalog validate" \
+'qluent catalog validate --json-output'
+assert_approved "catalog validate of a named file" \
+'qluent catalog validate catalogs/query_catalog.yml --json-output'
+assert_prompts "catalog push" \
+'qluent catalog push'
+assert_prompts "catalog push with options" \
+'qluent catalog push --allow-invalid --summary "x"'
+assert_prompts "catalog push with a quoted subcommand" \
+'qluent catalog "push"'
+assert_prompts "catalog push with extra spaces" \
+'qluent  catalog   push'
+assert_prompts "catalog pull overwrites a file" \
+'qluent catalog pull'
+assert_prompts "catalog pull to a chosen path" \
+'qluent catalog pull -o /etc/hosts'
+assert_approved "the compiled catalog read is still approved" \
+'qluent catalog --json-output'
+
 if [ "$fail_count" -gt 0 ]; then
   echo "FAIL: $fail_count of $((pass_count + fail_count)) approval cases behaved incorrectly" >&2
   exit 1
