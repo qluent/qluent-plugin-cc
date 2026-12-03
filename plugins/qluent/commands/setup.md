@@ -34,7 +34,9 @@ which qluent
 
 `--allow-scripts` lets the package download the `qluent` binary; npm 12 and
 later skip that step without it. If `qluent` reports that its binary is
-missing, the install was run without the flag: run the command above again.
+missing, the usual cause is an install run without the flag: run the command
+above once. If the binary is still missing after that, the download itself
+failed. Do not keep retrying; show the user the error the install printed.
 
 If installation fails or the user skips, stop here and report that qluent is not installed.
 
