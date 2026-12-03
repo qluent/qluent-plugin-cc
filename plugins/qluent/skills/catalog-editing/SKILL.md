@@ -55,8 +55,8 @@ catalog is compiled from.
 
    Do not make this check by pulling a copy and comparing the two files. The
    order of a catalog's items, its comments and its layout are not stored, so
-   a pulled copy reads differently from the file after any deploy while being
-   the same catalog. If `status` is not a command of the installed CLI, or it
+   a pulled copy can read differently from the file while being the same
+   catalog. If `status` is not a command of the installed CLI, or it
    says the backend is too old to compare, the check cannot be made: say so
    and carry on, and do not compare files in its place.
 
