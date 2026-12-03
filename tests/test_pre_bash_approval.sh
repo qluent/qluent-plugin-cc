@@ -280,6 +280,33 @@ assert_prompts "catalog pull overwrites a file" \
 'qluent catalog pull'
 assert_prompts "catalog pull to a chosen path" \
 'qluent catalog pull -o /etc/hosts'
+# Bash rewrites words before qluent sees them, so each of these runs a push
+# or a pull although the text does not say so.
+assert_prompts "catalog push spelled with a backslash" \
+'qluent catalog pu\sh'
+assert_prompts "catalog push spelled with empty quotes" \
+"qluent catalog pu''sh"
+assert_prompts "catalog push spelled with a quoted middle" \
+'qluent catalog pu"s"h'
+assert_prompts "catalog push spelled with a quoted start" \
+'qluent catalog "pu"sh'
+assert_prompts "catalog push spelled with braces" \
+'qluent catalog pu{sh,}'
+assert_prompts "catalog push spelled with a glob" \
+'qluent catalog p[u]sh'
+assert_prompts "catalog group spelled with a backslash" \
+'qluent cat\alog push'
+assert_prompts "catalog group spelled with braces" \
+'qluent c{atalog,} pull'
+assert_prompts "catalog push with both words quoted" \
+'qluent "catalog" '"'"'push'"'"''
+assert_prompts "catalog push with ANSI-C quoting" \
+"qluent catalog \$'push'"
+assert_prompts "catalog push continued onto a second line" \
+'qluent catalog \
+push'
+assert_approved "an option value in quotes is still approved" \
+'qluent trees trend revenue --period="last week" --json-output'
 assert_approved "the compiled catalog read is still approved" \
 'qluent catalog --json-output'
 

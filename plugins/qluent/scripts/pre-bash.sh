@@ -117,15 +117,62 @@ is_qluent_line() {
     qluent|'qluent '*) ;;
     *) return 1 ;;
   esac
+  words_are_literal "$args" || return 1
   is_catalog_write "$args" && return 1
   args_are_inert "$args"
+}
+
+# True when every word of a qluent invocation is what it looks like: a bare
+# literal, or one whole quoted string. Bash rewrites words before qluent sees
+# them -- `pu\sh`, `pu''sh`, `pu{sh,}` and `p[u]sh` can all arrive as `push` --
+# so a check on the text is only a check on the command once none of that is
+# in play. Outside quotes this rejects a backslash, braces, glob characters and
+# a tilde, and it rejects a quoted string joined to other text (`pu"s"h`),
+# except as an option's value (`--period="last week"`). Inside quotes nothing
+# is rewritten that matters here: `$` is handled by args_are_inert.
+words_are_literal() {
+  local text="$1" state="none" i=0 c prev=" " next
+  local length=${#text}
+  while [ "$i" -lt "$length" ]; do
+    c="${text:$i:1}"
+    next="${text:$((i + 1)):1}"
+    case "$state" in
+      none)
+        case "$c" in
+          '"'|"'")
+            case "$prev" in ' '|'=') ;; *) return 1 ;; esac
+            if [ "$c" = '"' ]; then state="double"; else state="single"; fi
+            ;;
+          '\'|'{'|'}'|'*'|'?'|'['|']'|'~') return 1 ;;
+        esac
+        ;;
+      double)
+        if [ "$c" = '\' ]; then
+          i=$((i + 1))
+        elif [ "$c" = '"' ]; then
+          case "$next" in ''|' ') ;; *) return 1 ;; esac
+          state="none"
+        fi
+        ;;
+      single)
+        if [ "$c" = "'" ]; then
+          case "$next" in ''|' ') ;; *) return 1 ;; esac
+          state="none"
+        fi
+        ;;
+    esac
+    prev="$c"
+    i=$((i + 1))
+  done
+  [ "$state" = "none" ]
 }
 
 # True for `qluent catalog pull` and `qluent catalog push`, the two qluent
 # commands that change something outside the session workspace: `pull` writes
 # (and overwrites) a file wherever it is pointed, and `push` replaces the
 # project's live catalog. Neither is approved here, so the user sees each one.
-# Quotes are dropped before matching so `catalog "push"` is not a way round.
+# Quotes are dropped before matching so `catalog "push"` is not a way round;
+# words_are_literal has already ruled out every other way to spell a word.
 is_catalog_write() {
   local bare="${1//[\"\']/}"
   [[ "$bare" =~ ^qluent[[:space:]](.*[[:space:]])?catalog[[:space:]](.*[[:space:]])?(pull|push)([[:space:]]|$) ]]
