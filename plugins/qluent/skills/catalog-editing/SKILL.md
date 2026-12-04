@@ -34,25 +34,31 @@ catalog is compiled from.
    qluent catalog --help
    ```
 
-   It must list `pull`, `validate` and `push` (CLI 0.1.23 or later). If it
-   does not, the user needs to upgrade the CLI; `/qluent:setup` covers how.
+   It must list `pull`, `validate` and `push` (CLI 0.1.23 or later); `status`
+   came in 0.1.25. If they are missing, the user needs to upgrade the CLI;
+   `/qluent:setup` covers how.
 
 3. **Start from a clean branch** off the repository's default branch, with no
    uncommitted change to the catalog file.
 
-4. **Check the file is what is live.** Write the live catalog somewhere else
-   and compare; never pull over the file itself.
+4. **Check the file is what is live.**
 
    ```bash
-   qluent catalog pull -o /tmp/live_catalog.yml
-   diff /tmp/live_catalog.yml query_catalog.yml
+   qluent catalog status --json-output
    ```
 
-   The two can differ in comments and layout, which are not stored. If they
-   differ in content on the default branch, the live catalog was changed
+   `matches_live` is true when the file and the live catalog are the same
+   catalog. If it is false on the default branch, the live catalog was changed
    outside the repository or a deploy has not run. Stop and tell the user
    before editing: a change built on a stale file undoes the other one when it
    is deployed.
+
+   Do not make this check by pulling a copy and comparing the two files. The
+   order of a catalog's items, its comments and its layout are not stored, so
+   a pulled copy can read differently from the file while being the same
+   catalog. If `status` is not a command of the installed CLI, or it
+   says the backend is too old to compare, the check cannot be made: say so
+   and carry on, and do not compare files in its place.
 
 ## The loop
 
@@ -113,9 +119,11 @@ catalog is compiled from.
 - **Do not pass `--allow-invalid`.** A catalog with problems is refused for a
   reason.
 - **Do not run `qluent catalog pull` onto the catalog file.** It rewrites the
-  file from the live catalog, and the comments and hand formatting in the file
-  are not part of what is stored, so they are lost, along with any uncommitted
-  work. Always give it another path with `-o`, as in "Before you start".
+  file from the live catalog. Comments and hand formatting are not part of
+  what is stored, and neither is the order of items, so they are lost or
+  shuffled, along with any uncommitted work. There is rarely a reason to pull
+  at all once the file is in the repository; if you need a copy of what is
+  live, give `-o` another path.
 
 ## Writing YAML that means what you intend
 
