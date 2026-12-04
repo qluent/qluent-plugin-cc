@@ -279,8 +279,11 @@ assert_approved "catalog propose with feedback" \
 # Feedback is free text handed to a shell: what it may carry is the hazard.
 assert_prompts "catalog propose with a command substitution in the feedback" \
 "qluent catalog propose 'metric:api_metric_2254' --feedback \"x \$(qluent catalog push)\" --json-output"
-assert_prompts "catalog propose with an escaped quote in the feedback" \
-'qluent catalog propose '"'"'metric:api_metric_2254'"'"' --feedback "Use the \"orders\" base." --json-output'
+# An unescaped double quote inside the feedback ends the argument early: the
+# words after it are no longer inside quotes, so this is not the shape the
+# skill prescribes and is not approved.
+assert_prompts "catalog propose with a bare double quote in the feedback" \
+'qluent catalog propose '"'"'metric:api_metric_2254'"'"' --feedback "Use the "orders" base." --json-output'
 assert_prompts "catalog propose followed by a push" \
 "qluent catalog propose 'metric:api_metric_2254' --feedback 'a' ; qluent catalog push"
 assert_prompts "catalog push" \

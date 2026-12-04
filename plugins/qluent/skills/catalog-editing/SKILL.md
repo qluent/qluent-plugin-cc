@@ -193,10 +193,10 @@ last proposal for the gap is sent along, so do not repeat it.
 Write the feedback as one argument in double quotes, and keep these out of
 it:
 
-- **A double quote or a backslash.** A double quote inside ends the argument
-  early, so the assistant gets half the sentence or the command fails. Name
-  items bare (`order_line_returns`) or in single quotes, and reword rather
-  than escape.
+- **A double quote.** One inside ends the argument early, so the assistant
+  gets the sentence with words run together or cut, or the command fails.
+  Name items bare (`order_line_returns`) or in single quotes, and reword
+  rather than escape.
 - **`;`, `|`, `&`, `<`, `>`, `$` or a backtick.** The command still works, but
   the user is asked to allow it. What the user told you about the
 definition ("refunds count as returns") belongs in the feedback too: the
