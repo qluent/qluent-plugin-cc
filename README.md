@@ -114,6 +114,18 @@ makes a catalog live: that is your repository's deploy, on merge. Running
 `qluent catalog pull` or `qluent catalog push` from a session always asks you
 first.
 
+It can also review the catalog and work changes out with the catalog assistant
+that the app uses:
+
+```text
+What is our catalog missing?
+```
+
+It lists the gaps (`qluent catalog gaps`), you choose which to close, and for
+each it asks the assistant for a proposal (`qluent catalog propose`), pushes
+back where the proposal falls short, and puts the result in the file for you
+to review. This needs CLI 0.1.26 or later.
+
 Requires qluent CLI 0.1.23 or later, and a project whose owner has handed the
 catalog over to a repository. See `docs/catalog-in-git.md` in
 [qluent-cli](https://github.com/qluent/qluent-cli) for that setup.
