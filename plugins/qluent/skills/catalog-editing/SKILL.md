@@ -154,6 +154,10 @@ Put the id in single quotes; some contain `|` or `>`, and for those the user
 is asked to allow the command. It is one model call on the backend and takes
 ten to thirty seconds, so ask only for gaps the user chose.
 
+Run one proposal per command and wait for it. Do not run several at once in
+the background or send their output to files: that shape is not one the user
+has allowed, and it is refused.
+
 The assistant knows what you do not: the project's validated queries, the
 values its columns hold, its saved metrics. You know what it does not: the
 whole file and its conventions, and what the user has told you. A proposal is
@@ -217,7 +221,32 @@ Rules for the exchange:
   you objected to, what came back, and what the check said. They decide on
   the result, and they cannot if they only see the end of it.
 
-**Then put the items in the file yourself.** `propose` changes nothing. Add
+**Stop and ask before changing what an existing item returns.** A proposal
+whose change has `verb` `update` rewrites something people may already be
+using. Compare `before` with `after`:
+
+- If only a description, an alias or a `source_metric_id` is new, the item
+  returns what it did. Go ahead.
+- If the expression, aggregate, column, condition, numerator, denominator,
+  base or type differs, the same name will return a different number once
+  this is deployed, for every question and dashboard that uses it. A fraction
+  becoming a percentage is such a change: every value is a hundred times
+  larger. So is a new filter.
+
+In the second case do not put it in the file yet. Tell the user what the item
+returns today and what it would return, and offer the two ways out: change
+the existing item, or leave it alone and add the new definition under its own
+name. Put in the file what they choose. If you cannot ask, add it under a new
+name and leave the existing item as it is, and say that you did: a second
+name can be removed later, a changed number cannot be taken back from the
+people who already read it.
+
+The same holds for your own edits outside a proposal: changing what an
+existing metric returns is the user's decision, made before the commit, not
+reported after it.
+
+**Then put the items in the file yourself.** `propose` changes nothing. Use
+your file editing tool, not a script run from the shell. Add
 each item where its kind lives in the file, change only the fields named for
 an update, and carry on with the loop from step 4: validate, say what is not
 covered, show the diff, commit. When `check` is not `match`, say so in what
