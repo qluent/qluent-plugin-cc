@@ -279,6 +279,8 @@ assert_approved "catalog propose with feedback" \
 # Feedback is free text handed to a shell: what it may carry is the hazard.
 assert_prompts "catalog propose with a command substitution in the feedback" \
 "qluent catalog propose 'metric:api_metric_2254' --feedback \"x \$(qluent catalog push)\" --json-output"
+assert_prompts "catalog propose with an escaped quote in the feedback" \
+'qluent catalog propose '"'"'metric:api_metric_2254'"'"' --feedback "Use the \"orders\" base." --json-output'
 assert_prompts "catalog propose followed by a push" \
 "qluent catalog propose 'metric:api_metric_2254' --feedback 'a' ; qluent catalog push"
 assert_prompts "catalog push" \

@@ -121,10 +121,12 @@ that the app uses:
 What is our catalog missing?
 ```
 
-It lists the gaps (`qluent catalog gaps`), you choose which to close, and for
-each it asks the assistant for a proposal (`qluent catalog propose`), pushes
-back where the proposal falls short, and puts the result in the file for you
-to review. This needs CLI 0.1.26 or later.
+It lists the gaps (`qluent catalog gaps`) and you choose which to close. For
+each, Claude asks the assistant for a proposal (`qluent catalog propose`) and
+pushes back where it falls short. The assistant only proposes: it changes
+neither the file nor the live catalog. Claude writes the agreed change into
+`query_catalog.yml`, checks it and commits it on a branch for you to review.
+This needs CLI 0.1.26 or later.
 
 Requires qluent CLI 0.1.23 or later, and a project whose owner has handed the
 catalog over to a repository. See `docs/catalog-in-git.md` in

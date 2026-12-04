@@ -120,6 +120,9 @@ list `gaps`, say so and work from what the user asks for instead.
 qluent catalog gaps --json-output
 ```
 
+It looks at the file in the current directory (pass the path when it is
+elsewhere), not at the live catalog, so it sees your uncommitted edits.
+
 Each gap has an `id`, a `kind`, a `title`, a `brief` saying what to change,
 and `uses` for a measure: how many of the project's validated queries compute
 it. Nothing is changed by listing them.
@@ -185,9 +188,17 @@ qluent catalog propose '<gap id>' --feedback "This cannot be grouped by seller. 
 ```
 
 Say what is wrong and what you want instead, naming items in the file. The
-last proposal for the gap is sent along, so do not repeat it. Write the
-feedback in double quotes without `;`, `|`, `&`, `<`, `>`, `$` or a backtick,
-or the user is asked to allow the command. What the user told you about the
+last proposal for the gap is sent along, so do not repeat it.
+
+Write the feedback as one argument in double quotes, and keep these out of
+it:
+
+- **A double quote or a backslash.** A double quote inside ends the argument
+  early, so the assistant gets half the sentence or the command fails. Name
+  items bare (`order_line_returns`) or in single quotes, and reword rather
+  than escape.
+- **`;`, `|`, `&`, `<`, `>`, `$` or a backtick.** The command still works, but
+  the user is asked to allow it. What the user told you about the
 definition ("refunds count as returns") belongs in the feedback too: the
 assistant cannot know it otherwise.
 
@@ -212,7 +223,12 @@ an update, and carry on with the loop from step 4: validate, say what is not
 covered, show the diff, commit. When `check` is not `match`, say so in what
 you hand over: the metric loads, and nobody has compared its number.
 
-Afterwards, `qluent catalog gaps` again shows the gap gone.
+Afterwards, run `qluent catalog gaps --json-output` again. It reads the file
+as it is on disk, not the live catalog, so the gap is gone as soon as the
+file closes it; nothing has to be deployed first. A gap that is still listed
+is not closed by what you wrote. A new gap can appear too, such as a metric
+you added that another base could offer: tell the user, and leave it unless
+they want it.
 
 ## What you must not do
 
