@@ -1,6 +1,6 @@
 ---
 name: catalog-editing
-description: How to change a project's query catalog when it is kept as a file in a repository — add or fix a metric, dimension or base in query_catalog.yml, check it with qluent catalog validate, and hand it over as a pull request. Load when the user asks to add, change, rename or remove something in the catalog, or when a question fails because the catalog does not cover it and they want it added.
+description: How to change a project's query catalog when it is kept as a file in a repository — add or fix a metric, dimension or base in query_catalog.yml, find what the catalog is missing with qluent catalog gaps, work a definition out with the catalog assistant, check it with qluent catalog validate, and hand it over as a pull request. Load when the user asks to add, change, rename or remove something in the catalog, asks what the catalog is missing or how to improve it, or when a question fails because the catalog does not cover it and they want it added.
 user-invocable: true
 ---
 
@@ -110,6 +110,126 @@ catalog is compiled from.
    repository has no remote, there is nowhere to send it: say so, and that the
    change stays on the local branch until there is.
 
+## Finding what the catalog is missing
+
+When the user asks what to improve, or wants the catalog reviewed, ask the
+backend. It needs CLI 0.1.26 or later; if `qluent catalog --help` does not
+list `gaps`, say so and work from what the user asks for instead.
+
+```bash
+qluent catalog gaps --json-output
+```
+
+It looks at the file in the current directory (pass the path when it is
+elsewhere), not at the live catalog, so it sees your uncommitted edits.
+
+Each gap has an `id`, a `kind`, a `title`, a `brief` saying what to change,
+and `uses` for a measure: how many of the project's validated queries compute
+it. Nothing is changed by listing them.
+
+**Show the list and let the user choose.** Group it so it can be read:
+
+| Kind | What it is | How to present it |
+|---|---|---|
+| `repair` | Something in the catalog is wrong today | First. Recommend fixing these |
+| `measure` | People's validated queries compute it and no metric defines it | Next, most used first. Worth adding |
+| `metric` | A saved metric of the project with no catalog metric | Worth adding; the hard ones need the user's eye |
+| `base`, `dimension`, `offer` | A table no base reads, a date with no time breakdowns, metrics another base could offer too | Optional. Only if the user wants them |
+
+A gap with `blocked` set cannot be closed in the catalog; say why and leave
+it. Give a recommendation, then wait for the user to say which gaps to close.
+Do not work through the list unasked: a gap is a suggestion, and whether a
+table should have a base or how a metric is defined is the user's call. A
+pull request with forty changes does not get reviewed.
+
+## Working a change out with the catalog assistant
+
+For a gap the user chose, ask the catalog assistant how it would close it:
+
+```bash
+qluent catalog propose '<gap id>' --json-output
+```
+
+Put the id in single quotes; some contain `|` or `>`, and for those the user
+is asked to allow the command. It is one model call on the backend and takes
+ten to thirty seconds, so ask only for gaps the user chose.
+
+The assistant knows what you do not: the project's validated queries, the
+values its columns hold, its saved metrics. You know what it does not: the
+whole file and its conventions, and what the user has told you. A proposal is
+its half of the work.
+
+`changes` lists the items it would add or update, each with its body in
+`after`; `fields_changed` names what is new in an update. `check` says how a
+new metric compared with its saved definition on real rows:
+
+| `check` | Meaning |
+|---|---|
+| `match` | Same number as the saved definition. The strongest evidence there is |
+| `mismatch` | A different number; the proposal was turned down |
+| `no_data`, `not_checked`, `failed` | Not compared. `reason` says why. The definition is unproven |
+
+When `outcome` is not `admitted`, nothing is proposed and `reason` says why.
+
+**Review the proposal before you use it.** It has passed the loader, not your
+judgement. Read it against the file and ask:
+
+- Does it add a base when the file already has one that would do? A new base
+  for one metric is a sign it did not look.
+- Can the metric be grouped and filtered like the others, or is it one number
+  for the whole table?
+- Does it follow the names and shapes the file already uses?
+- Is it what the user asked for?
+
+**If it falls short, say so to the assistant and ask again.**
+
+```bash
+qluent catalog propose '<gap id>' --feedback "This cannot be grouped by seller. The file already has the base order_line_returns, one row per order line with its return joined on. Define the metric on that and add no new base." --json-output
+```
+
+Say what is wrong and what you want instead, naming items in the file. The
+last proposal for the gap is sent along, so do not repeat it.
+
+Write the feedback as one argument in double quotes, and keep these out of
+it:
+
+- **A double quote.** One inside ends the argument early, so the assistant
+  gets the sentence with words run together or cut, or the command fails.
+  Name items bare (`order_line_returns`) or in single quotes, and reword
+  rather than escape.
+- **`;`, `|`, `&`, `<`, `>`, `$` or a backtick.** The command still works, but
+  the user is asked to allow it. What the user told you about the
+definition ("refunds count as returns") belongs in the feedback too: the
+assistant cannot know it otherwise.
+
+Rules for the exchange:
+
+- **At most two rounds of feedback on a gap.** If the proposal is still not
+  right, write the item yourself following the loop above, or ask the user.
+- **The check decides.** A revised proposal whose `check` went from `match` to
+  anything else is worse, however it reads. Take the earlier one or ask the
+  user.
+- **Feedback is about that gap only.** Do not use it to change other items;
+  a proposal that removes something else is turned down. If
+  `feedback_applied` is false, the gap is closed by rule and nobody read the
+  feedback.
+- **Tell the user what happened.** What the assistant proposed first, what
+  you objected to, what came back, and what the check said. They decide on
+  the result, and they cannot if they only see the end of it.
+
+**Then put the items in the file yourself.** `propose` changes nothing. Add
+each item where its kind lives in the file, change only the fields named for
+an update, and carry on with the loop from step 4: validate, say what is not
+covered, show the diff, commit. When `check` is not `match`, say so in what
+you hand over: the metric loads, and nobody has compared its number.
+
+Afterwards, run `qluent catalog gaps --json-output` again. It reads the file
+as it is on disk, not the live catalog, so the gap is gone as soon as the
+file closes it; nothing has to be deployed first. A gap that is still listed
+is not closed by what you wrote. A new gap can appear too, such as a metric
+you added that another base could offer: tell the user, and leave it unless
+they want it.
+
 ## What you must not do
 
 - **Do not run `qluent catalog push`.** It replaces the project's live catalog
@@ -144,6 +264,7 @@ The file is YAML, and a few plain values are not read as text:
 | `CATALOG_UNREADABLE` | The file is empty or is not valid YAML | Fix the syntax, usually indentation or an unquoted value |
 | `CATALOG_INVALID` | A push was refused because the catalog has problems | Run `validate` and fix them |
 | `CATALOG_NOT_MANAGED_FROM_REPOSITORY` | A push was tried on a project whose catalog is edited in the app | Stop; the owner has not handed the catalog over |
+| `CATALOG_GAP_NOT_FOUND` | The file has no gap with that id; it may already be closed | Run `qluent catalog gaps --json-output` again and use an id from it |
 | `CATALOG_CONFLICT` | The live catalog is not the version the push was based on | Stop and tell the user; someone else changed it |
 
 The last three only come from a push, which you do not run. If the user

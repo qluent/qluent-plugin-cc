@@ -270,6 +270,22 @@ assert_approved "catalog status" \
 'qluent catalog status --json-output'
 assert_approved "catalog validate of a named file" \
 'qluent catalog validate catalogs/query_catalog.yml --json-output'
+assert_approved "catalog gaps" \
+'qluent catalog gaps --json-output'
+assert_approved "catalog propose for a gap" \
+"qluent catalog propose 'metric:api_metric_2254' --json-output"
+assert_approved "catalog propose with feedback" \
+"qluent catalog propose 'metric:api_metric_2254' --feedback \"It can't be grouped by seller. Define it on the base order_line_returns.\" --json-output"
+# Feedback is free text handed to a shell: what it may carry is the hazard.
+assert_prompts "catalog propose with a command substitution in the feedback" \
+"qluent catalog propose 'metric:api_metric_2254' --feedback \"x \$(qluent catalog push)\" --json-output"
+# An unescaped double quote inside the feedback ends the argument early: the
+# words after it are no longer inside quotes, so this is not the shape the
+# skill prescribes and is not approved.
+assert_prompts "catalog propose with a bare double quote in the feedback" \
+'qluent catalog propose '"'"'metric:api_metric_2254'"'"' --feedback "Use the "orders" base." --json-output'
+assert_prompts "catalog propose followed by a push" \
+"qluent catalog propose 'metric:api_metric_2254' --feedback 'a' ; qluent catalog push"
 assert_prompts "catalog push" \
 'qluent catalog push'
 assert_prompts "catalog push with options" \
