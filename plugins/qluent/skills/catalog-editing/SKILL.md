@@ -111,10 +111,16 @@ on, and do not compare files in its place.
 
 ## The loop
 
-1. **Read the file before changing it.** Find an item of the same kind as the
-   one you are adding and copy its shape. The file is the reference for what a
-   base, a metric and a dimension look like in this project; do not invent
-   fields it does not already use.
+1. **Read what you need of the file before changing it.** Find an item of the
+   same kind as the one you are adding and copy its shape. The file is the
+   reference for what a base, a metric and a dimension look like in this
+   project; do not invent fields it does not already use.
+
+   Do not read the whole file. A catalog runs to thousands of lines, and
+   nearly all of it has nothing to do with the change. Search it instead:
+   for the name of a similar item, for the column or base the change is
+   about, and for the heading of the section you will add to (`metrics:`).
+   Then read only those parts.
 
 2. **Look at the data before you write a filter on it.** When the change
    compares a column with a value (`order_status = 'delivered'`), find out what
@@ -180,7 +186,13 @@ on, and do not compare files in its place.
    app if the change turns out wrong.
 
    One yes is for one push. A later change in the same session is shown and
-   asked about again.
+   asked about again. Before starting a later change, run
+   `qluent catalog status --json-output`: the catalog may have been changed
+   since your last push.
+
+   A yes covers what the user knew when they gave it. If you find out after
+   it that the catalog was changed by someone else, the yes is used up: see
+   "When the catalog changed since you pulled".
 
 ## Finding what the catalog is missing
 
@@ -315,8 +327,8 @@ they want it.
   was approved.
 - **Do not get past a refused push with `--base-version`.** The refusal means
   the catalog was changed somewhere else, or nothing says what the file was
-  edited from. Naming a version by hand pushes over that. See "When a push
-  from a working copy is refused" below.
+  edited from. Naming a version by hand pushes over that. See "When the
+  catalog changed since you pulled" below.
 - **Do not pass `--allow-invalid`.** A catalog with problems is refused for a
   reason.
 - **Do not run `qluent catalog pull` onto a catalog file that is already
@@ -325,25 +337,51 @@ they want it.
   what is stored, and neither is the order of items, so they are lost or
   shuffled too. If you need a copy of what is live, give `-o` another path.
 
-## When a push from a working copy is refused
+## When the catalog changed since you pulled
 
-**`CATALOG_CONFLICT`: someone saved the catalog after the file was pulled**,
-most likely in the app. Nothing was changed. Tell the user, then, if they
-want to go on:
+Someone saved the catalog after your file was pulled, most likely in the app.
+You find out in one of two ways:
+
+- `qluent catalog status` says `matches_live` is false for a file you have
+  not changed since the last pull or push, or names a `live_version_id` newer
+  than the one you pulled.
+- A push is refused with `CATALOG_CONFLICT`. Nothing was changed.
+
+**Stop and tell the user first.** Say that the catalog was changed by someone
+else, and what they changed if you can see it. Do not carry on by yourself,
+even when the user said yes to the push beforehand: they said it without
+knowing this. Your change now lands on top of someone else's, and whether
+the two fit together is for the user to judge.
+
+When the user wants to go on:
 
 1. Pull what is live into another file:
    `qluent catalog pull -o query_catalog.live.yml --json-output`.
 2. Make your change again in that file. Do not copy your whole file over it:
    that would undo the other person's change, which is what the refusal
-   prevented.
-3. Validate it, show the change, ask, and push that file:
+   prevents.
+3. Validate it, show the change again together with what the other person
+   changed, and ask again.
+4. On a yes, push that file:
    `qluent catalog push query_catalog.live.yml --summary "..."`.
+5. **Leave one file behind.** The folder now has two, and the old one is
+   stale: the next session could pick it up and work from it. Move the file
+   you pushed over it, then check:
+
+   ```bash
+   mv query_catalog.live.yml query_catalog.yml
+   qluent catalog status --json-output
+   ```
+
+   `matches_live` must be true. That check also notes the live version for
+   `query_catalog.yml`, so the next push from it is based on the right one.
+   The user is asked to allow the `mv`.
 
 **"Nothing says which catalog version the file was edited from"**: the file
 did not come from a pull on this machine. Run
 `qluent catalog status --json-output`. When `matches_live` is true the file
 is the live catalog and there is nothing to push. When it is false, treat it
-as a conflict and follow the three steps above.
+as changed since you pulled and follow the steps above.
 
 ## Writing YAML that means what you intend
 
@@ -365,7 +403,7 @@ The file is YAML, and a few plain values are not read as text:
 | `CATALOG_INVALID` | A push was refused because the catalog has problems | Run `validate` and fix them |
 | `CATALOG_NOT_MANAGED_FROM_REPOSITORY` | The Qluent backend is too old to take a push for a catalog the app owns | Stop and tell the user; the change stays in the file until the backend is updated |
 | `CATALOG_GAP_NOT_FOUND` | The file has no gap with that id; it may already be closed | Run `qluent catalog gaps --json-output` again and use an id from it |
-| `CATALOG_CONFLICT` | The live catalog is not the version the push was based on | Someone else changed it. See "When a push from a working copy is refused" |
+| `CATALOG_CONFLICT` | The live catalog is not the version the push was based on | Someone else changed it. See "When the catalog changed since you pulled" |
 
 `CATALOG_INVALID`, `CATALOG_NOT_MANAGED_FROM_REPOSITORY` and
 `CATALOG_CONFLICT` only come from a push. In a repository you do not run one;
