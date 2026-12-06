@@ -262,8 +262,9 @@ assert_prompts "echo alone is not qluent work" \
 
 # 4. Catalog editing (skills/catalog-editing). Checking a catalog file is
 #    read-only and approved; the two commands that write somewhere are not:
-#    `pull` overwrites a file in the user's repository and `push` replaces the
-#    project's live catalog.
+#    `pull` overwrites a file in the user's folder and `push` replaces the
+#    project's live catalog. The skill runs both, and the user is asked each
+#    time.
 assert_approved "catalog validate" \
 'qluent catalog validate --json-output'
 assert_approved "catalog status" \
