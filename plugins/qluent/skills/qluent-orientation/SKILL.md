@@ -69,11 +69,11 @@ analysis. The detailed handle rules live in the `qluent-interpretation` skill.
 
 ## Changing the catalog
 
-When the user wants something added to or fixed in the query catalog, and the
-catalog is kept as a file in their repository, follow the `catalog-editing`
-skill: edit the file, check it, and propose it as a pull request. Do not
-restate its steps here. A catalog that is edited in the app is changed there,
-not from a session.
+When the user wants something added to or fixed in the query catalog, follow
+the `catalog-editing` skill: edit the catalog as a file, check it, and then
+push it once the user has seen the change and agreed, or propose it as a pull
+request when the catalog is kept in their repository. Do not restate its
+steps here. Only a project owner can change the catalog.
 
 ## Protocol — see the qluent-interpretation skill
 
