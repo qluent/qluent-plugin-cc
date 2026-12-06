@@ -30,8 +30,8 @@ make_fixture() {
   local installed="$1" head_sha_out="$2"
   local tmp
   tmp="$(mktemp -d)"
-  local clone="$tmp/marketplaces/qluent-metric-trees"
-  mkdir -p "$clone" "$tmp/cache/qluent-metric-trees/qluent/$installed"
+  local clone="$tmp/marketplaces/qluent"
+  mkdir -p "$clone" "$tmp/cache/qluent/qluent/$installed"
   git -C "$clone" init -q
   git -C "$clone" config user.email t@t
   git -C "$clone" config user.name t
@@ -55,25 +55,25 @@ head_file="$(mktemp)"
 root="$(make_fixture placeholder "$head_file")"
 head_sha="$(cat "$head_file")"
 short="${head_sha:0:12}"
-mv "$root/cache/qluent-metric-trees/qluent/placeholder" \
-   "$root/cache/qluent-metric-trees/qluent/$short"
-current="$root/cache/qluent-metric-trees/qluent/$short"
+mv "$root/cache/qluent/qluent/placeholder" \
+   "$root/cache/qluent/qluent/$short"
+current="$root/cache/qluent/qluent/$short"
 [ "$(run_status "$current")" = "0" ] || fail "matching SHA should exit 0"
 run "$current" | grep -q "up to date" || fail "matching SHA should report up to date"
 
 # 2. An install behind the clone reports the drift and the fix.
-stale="$root/cache/qluent-metric-trees/qluent/000000000000"
+stale="$root/cache/qluent/qluent/000000000000"
 mkdir -p "$stale"
 [ "$(run_status "$stale")" = "1" ] || fail "stale SHA should exit 1"
 out="$(run "$stale")" || true
 grep -q "$short" <<<"$out" || fail "drift report should name the available version"
-grep -q "claude plugin update qluent@qluent-metric-trees" <<<"$out" \
+grep -q "claude plugin update qluent@qluent" <<<"$out" \
   || fail "drift report should give the update command"
 grep -qi "restart" <<<"$out" || fail "drift report should mention the restart"
 
 # 3. A semver install predates SHA tracking and is stale by definition. It must
 #    not be prefix-compared, which would print a truncated nonsense SHA.
-pinned="$root/cache/qluent-metric-trees/qluent/0.4.3"
+pinned="$root/cache/qluent/qluent/0.4.3"
 mkdir -p "$pinned"
 [ "$(run_status "$pinned")" = "1" ] || fail "pinned semver should exit 1"
 out="$(run "$pinned")" || true
