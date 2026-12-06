@@ -44,10 +44,7 @@ catalog is compiled from.
    ```
 
    The pull notes the catalog version the file holds, and the push at the end
-   names it. If what it prints has `managed_from_repository` set to true, stop
-   and tell the user: the Qluent backend is an older one on which this
-   catalog is deployed from a repository, and a push from here would be
-   undone.
+   names it.
 
 Do not check whether a file is live by pulling a copy and comparing the two
 files. The order of a catalog's items, its comments and its layout are not

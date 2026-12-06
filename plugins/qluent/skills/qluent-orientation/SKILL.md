@@ -72,7 +72,8 @@ analysis. The detailed handle rules live in the `qluent-interpretation` skill.
 When the user wants something added to or fixed in the query catalog, follow
 the `catalog-editing` skill: edit the catalog as a file, check it, and push it
 once the user has seen the change and agreed. Do not restate its steps here.
-Only a project owner can read, check or push the catalog.
+The `qluent catalog` commands that read, check or push it need a project
+owner.
 
 ## Protocol — see the qluent-interpretation skill
 
