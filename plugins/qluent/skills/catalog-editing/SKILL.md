@@ -34,8 +34,21 @@ catalog is compiled from.
    ```
 
    It must list `pull`, `validate` and `push` (CLI 0.1.23 or later); `status`
-   came in 0.1.25. Working from a working copy needs 0.1.27 or later. If the
-   CLI is too old, the user needs to upgrade it; `/qluent:setup` covers how.
+   came in 0.1.25. If they are missing, the user needs to upgrade the CLI;
+   `/qluent:setup` covers how.
+
+   The list does not tell you the version, and the working copy way needs
+   0.1.27 or later. So also run:
+
+   ```bash
+   qluent --version
+   ```
+
+   An older CLI has the same commands, but its `push` is based on whatever is
+   live at that moment, so it would undo a change saved in the app instead of
+   being refused. With a CLI older than 0.1.27, do not start the working copy
+   way at all: say it needs upgrading and stop. The repository way works from
+   0.1.23.
 
 2. **Find out which way this is.**
 
@@ -65,6 +78,8 @@ catalog is compiled from.
 
 4. **In a working copy:** get the file.
 
+   Only with CLI 0.1.27 or later, as checked in step 1.
+
    If the folder already has a `query_catalog.yml`, do not pull over it. It
    may hold changes that were never pushed. Run
    `qluent catalog status --json-output`: when `matches_live` is true, work on
@@ -84,7 +99,8 @@ catalog is compiled from.
    - `true`: stop. This catalog is deployed from a repository, and a push
      from here would be undone by the next deploy. Tell the user the change
      belongs in that repository, and remove the file you pulled if they agree.
-   - not there: the CLI is older than 0.1.27. Stop and say it needs upgrading.
+   - not there: the CLI is older than 0.1.27 after all. Stop and say it needs
+     upgrading.
 
 Do not check whether a file is live by pulling a copy and comparing the two
 files. The order of a catalog's items, its comments and its layout are not
@@ -344,7 +360,7 @@ The file is YAML, and a few plain values are not read as text:
 
 | Code | What it means | What to do |
 |---|---|---|
-| `OWNER_REQUIRED` | The configured user is not an owner of the project | Tell the user; only an owner can read or check the catalog source |
+| `OWNER_REQUIRED` | The configured user is not an owner of the project | Tell the user; only an owner can read, check or push the catalog. In a repository the change can still be committed and proposed as a pull request: say that you could not check it, and that the repository's check will |
 | `CATALOG_UNREADABLE` | The file is empty or is not valid YAML | Fix the syntax, usually indentation or an unquoted value |
 | `CATALOG_INVALID` | A push was refused because the catalog has problems | Run `validate` and fix them |
 | `CATALOG_NOT_MANAGED_FROM_REPOSITORY` | The Qluent backend is too old to take a push for a catalog the app owns | Stop and tell the user; the change stays in the file until the backend is updated |
