@@ -33,6 +33,22 @@ Then add the plugin in Claude Code:
 
 You're ready to ask questions.
 
+### Installed before December 2026?
+
+The marketplace this plugin is installed from was called `qluent-metric-trees`
+and is now `qluent`. Claude Code keeps a marketplace under the name it had
+when you added it, so your install is still `qluent@qluent-metric-trees`. It
+keeps working and keeps getting updates; `qluent login` updates it under that
+name. Nothing needs doing.
+
+To move to the new name anyway:
+
+```
+/plugin marketplace remove qluent-metric-trees
+/plugin marketplace add qluent/qluent-plugin-cc
+/plugin install qluent@qluent
+```
+
 ## Usage
 
 Just ask a question — the built-in agent handles the rest:
@@ -152,7 +168,7 @@ MIT
 Merging to `main` ships. Neither `plugin.json` nor the marketplace plugin entry
 declares a `version`, so Claude Code tracks this plugin by the resolved commit
 SHA and clients pick up new commits on their next session refresh, or on
-`/plugin marketplace update qluent-metric-trees`.
+`/plugin marketplace update qluent`.
 
 This is deliberate. A declared `version` **pins** the plugin: push commits
 without bumping it and every user keeps the cached copy indefinitely. That is

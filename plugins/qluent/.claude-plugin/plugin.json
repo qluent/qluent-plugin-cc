@@ -1,6 +1,6 @@
 {
   "name": "qluent",
-  "description": "Analyze business metrics, investigate KPI movements, and run deterministic root cause analysis from Claude Code.",
+  "description": "Ask business and data questions of your Qluent project, investigate why a metric moved, and maintain the query catalog, from Claude Code.",
   "author": {
     "name": "Qluent"
   },
