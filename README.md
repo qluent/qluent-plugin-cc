@@ -147,16 +147,6 @@ neither the file nor the live catalog. Claude writes the agreed change into
 
 Changing the catalog this way requires qluent CLI 0.1.27 or later.
 
-### When the catalog is kept in a repository
-
-An owner can instead keep `query_catalog.yml` in a repository and deploy it
-from there. In that repository the skill never makes a catalog live: it
-commits the change on a branch and proposes it as a pull request, and your
-repository's deploy pushes it on merge. This requires qluent CLI 0.1.23 or
-later, and a project whose owner has handed the catalog over to a repository.
-See `docs/catalog-in-git.md` in
-[qluent-cli](https://github.com/qluent/qluent-cli) for that setup.
-
 ## License
 
 MIT

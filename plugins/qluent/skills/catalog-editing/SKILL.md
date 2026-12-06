@@ -1,25 +1,16 @@
 ---
 name: catalog-editing
-description: How to change a project's query catalog as a file — add or fix a metric, dimension or base in query_catalog.yml, find what the catalog is missing with qluent catalog gaps, work a definition out with the catalog assistant, check it with qluent catalog validate, and then either make it live with a push the user approves or, when the catalog is kept in a repository, hand it over as a pull request. Load when the user asks to add, change, rename or remove something in the catalog, asks what the catalog is missing or how to improve it, or when a question fails because the catalog does not cover it and they want it added.
+description: How to change a project's query catalog as a file — add or fix a metric, dimension or base in query_catalog.yml, find what the catalog is missing with qluent catalog gaps, work a definition out with the catalog assistant, check it with qluent catalog validate, and make it live with a push the user approves. Load when the user asks to add, change, rename or remove something in the catalog, asks what the catalog is missing or how to improve it, or when a question fails because the catalog does not cover it and they want it added.
 user-invocable: true
 ---
 
 # Changing the query catalog as a file
 
 A project's query catalog says what can be asked: its bases, metrics and
-dimensions. A project owner can change it as a file, `query_catalog.yml`, in
-one of two ways:
-
-- **From a working copy.** The file is pulled to the folder you are in,
-  changed, checked, and pushed back, and the push makes it live. The app's
-  editor keeps working beside it. This is the usual way.
-- **From a repository.** An owner has chosen to keep the file in a repository
-  and deploy it from there. You change the file and propose the change as a
-  pull request. You do not make it live.
-
-The work in between is the same. The two differ at the start and at the end,
-and getting the way wrong does harm: a push from a working copy of a catalog
-that a repository deploys is undone by the next deploy.
+dimensions. A project owner can change it as a file, `query_catalog.yml`. The
+file is pulled to the folder you are in, changed, checked, and pushed back,
+and the push makes it live. The app's editor keeps working beside it: a push
+is refused when someone saved the catalog there after the file was pulled.
 
 This is a different job from the `compose-authoring` skill. That one reads the
 compiled catalog to answer a question. This one changes the document the
@@ -27,58 +18,18 @@ catalog is compiled from.
 
 ## Before you start
 
-1. **Check the CLI has the commands.**
-
-   ```bash
-   qluent catalog --help
-   ```
-
-   It must list `pull`, `validate` and `push` (CLI 0.1.23 or later); `status`
-   came in 0.1.25. If they are missing, the user needs to upgrade the CLI;
-   `/qluent:setup` covers how.
-
-   The list does not tell you the version, and the working copy way needs
-   0.1.27 or later. So also run:
+1. **Check the CLI.**
 
    ```bash
    qluent --version
    ```
 
-   An older CLI has the same commands, but its `push` is based on whatever is
-   live at that moment, so it would undo a change saved in the app instead of
-   being refused. With a CLI older than 0.1.27, do not start the working copy
-   way at all: say it needs upgrading and stop. The repository way works from
-   0.1.23.
+   It must be 0.1.27 or later. An older CLI has the same commands, but its
+   `push` is based on whatever is live at that moment, so it would undo a
+   change saved in the app instead of being refused. With an older CLI, say
+   it needs upgrading and stop; `/qluent:setup` covers how.
 
-2. **Find out which way this is.**
-
-   ```bash
-   git ls-files '*query_catalog.yml'
-   ```
-
-   If the file is tracked in a repository, this is the repository way: go on
-   with step 3.
-
-   If there is none (or the folder is not a repository), this is the working
-   copy way: go to step 4.
-
-3. **In a repository:** start from a clean branch off the default branch, with
-   no uncommitted change to the catalog file. Then check the file is what is
-   live:
-
-   ```bash
-   qluent catalog status --json-output
-   ```
-
-   `matches_live` is true when the file and the live catalog are the same
-   catalog. If it is false on the default branch, the live catalog was changed
-   outside the repository or a deploy has not run. Stop and tell the user
-   before editing: a change built on a stale file undoes the other one when it
-   is deployed.
-
-4. **In a working copy:** get the file.
-
-   Only with CLI 0.1.27 or later, as checked in step 1.
+2. **Get the file.**
 
    If the folder already has a `query_catalog.yml`, do not pull over it. It
    may hold changes that were never pushed. Run
@@ -92,22 +43,17 @@ catalog is compiled from.
    qluent catalog pull --json-output
    ```
 
-   Read `managed_from_repository` in what it prints:
-
-   - `false`: carry on. The pull noted the catalog version the file holds, and
-     the push at the end names it.
-   - `true`: stop. This catalog is deployed from a repository, and a push
-     from here would be undone by the next deploy. Tell the user the change
-     belongs in that repository, and remove the file you pulled if they agree.
-   - not there: the CLI is older than 0.1.27 after all. Stop and say it needs
-     upgrading.
+   The pull notes the catalog version the file holds, and the push at the end
+   names it. If what it prints has `managed_from_repository` set to true, stop
+   and tell the user: the Qluent backend is an older one on which this
+   catalog is deployed from a repository, and a push from here would be
+   undone.
 
 Do not check whether a file is live by pulling a copy and comparing the two
 files. The order of a catalog's items, its comments and its layout are not
 stored, so a pulled copy can read differently from the file while being the
-same catalog. If `status` is not a command of the installed CLI, or it says
-the backend is too old to compare, the check cannot be made: say so and carry
-on, and do not compare files in its place.
+same catalog. If `status` says the backend is too old to compare, the check
+cannot be made: say so and carry on, and do not compare files in its place.
 
 ## The loop
 
@@ -159,22 +105,11 @@ on, and do not compare files in its place.
    the right number. Tell the user that, and what you would compare it against
    once it is live.
 
-6. **Show the change, then finish the way you started.**
-
-   **In a repository:** show `git diff` for the file, then commit it on the
-   branch with a message that says what changed in the catalog. Do not leave
-   a checked change uncommitted: the branch is how it is handed over. The
-   message of the commit that is deployed becomes the summary of the catalog
-   version in the app's history, so write it for that reader.
-
-   Push the branch and open a pull request when the user wants one. If the
-   repository has no remote, there is nowhere to send it: say so, and that the
-   change stays on the local branch until there is.
-
-   **In a working copy:** there is no diff to show, so show each item you
-   added or changed, in full, with what it was before for a change. Say that
-   pushing makes it live at once for everyone who uses the project, and ask
-   whether to push. Only when the user says yes:
+6. **Show the change and ask before making it live.** There is no diff to
+   show, so show each item you added or changed, in full, with what it was
+   before for a change. Say that pushing makes it live at once for everyone
+   who uses the project, and ask whether to push. Only when the user says
+   yes:
 
    ```bash
    qluent catalog push --summary "Add average order value"
@@ -346,13 +281,13 @@ and what they would return, and offer the same two ways out, change it or add
 a new one beside it under its own name.
 
 Changing what existing items return is the user's decision, made before the
-push or the commit, not reported after it.
+push, not reported after it.
 
 **Then put the items in the file yourself.** `propose` changes nothing. Use
 your file editing tool, not a script run from the shell. Add
 each item where its kind lives in the file, change only the fields named for
 an update, and carry on with the loop from step 4: validate, say what is not
-covered, show the change, and finish the way you started. When `check` is not `match`, say so in what
+covered, show the change, and ask before pushing. When `check` is not `match`, say so in what
 you hand over: the metric loads, and nobody has compared its number.
 
 Afterwards, run `qluent catalog gaps --json-output` again. It reads the file
@@ -364,14 +299,9 @@ they want it.
 
 ## What you must not do
 
-- **Do not push a catalog that is kept in a repository.**
-  `qluent catalog push` replaces the project's live catalog for everyone
-  using it, and there the repository's deploy runs it when the pull request
-  is merged. If the repository has no deploy set up, tell the user; running
-  the push is their call, and they run it themselves.
-- **Do not push from a working copy before the user has seen the change and
-  said yes to it.** Not to try something, and not because an earlier change
-  was approved.
+- **Do not push before the user has seen the change and said yes to it.** A
+  push replaces the project's live catalog for everyone using it. Not to try
+  something, and not because an earlier change was approved.
 - **Do not get past a refused push with `--base-version`.** The refusal means
   the catalog was changed somewhere else, or nothing says what the file was
   edited from. Naming a version by hand pushes over that. See "When the
@@ -380,7 +310,7 @@ they want it.
   reason.
 - **Do not run `qluent catalog pull` onto a catalog file that is already
   there.** It rewrites the file from the live catalog, so work that was not
-  pushed or committed is lost. Comments and hand formatting are not part of
+  pushed is lost. Comments and hand formatting are not part of
   what is stored, and neither is the order of items, so they are lost or
   shuffled too. If you need a copy of what is live, give `-o` another path.
 
@@ -445,13 +375,12 @@ The file is YAML, and a few plain values are not read as text:
 
 | Code | What it means | What to do |
 |---|---|---|
-| `OWNER_REQUIRED` | The configured user is not an owner of the project | Tell the user; only an owner can read, check or push the catalog. In a repository the change can still be committed and proposed as a pull request: say that you could not check it, and that the repository's check will |
+| `OWNER_REQUIRED` | The configured user is not an owner of the project | Tell the user; only an owner can read, check or push the catalog |
 | `CATALOG_UNREADABLE` | The file is empty or is not valid YAML | Fix the syntax, usually indentation or an unquoted value |
 | `CATALOG_INVALID` | A push was refused because the catalog has problems | Run `validate` and fix them |
-| `CATALOG_NOT_MANAGED_FROM_REPOSITORY` | The Qluent backend is too old to take a push for a catalog the app owns | Stop and tell the user; the change stays in the file until the backend is updated |
+| `CATALOG_NOT_MANAGED_FROM_REPOSITORY` | The Qluent backend is too old to take a push from a file | Stop and tell the user; the change stays in the file until the backend is updated |
 | `CATALOG_GAP_NOT_FOUND` | The file has no gap with that id; it may already be closed | Run `qluent catalog gaps --json-output` again and use an id from it |
 | `CATALOG_CONFLICT` | The live catalog is not the version the push was based on | Someone else changed it. See "When the catalog changed since you pulled" |
 
 `CATALOG_INVALID`, `CATALOG_NOT_MANAGED_FROM_REPOSITORY` and
-`CATALOG_CONFLICT` only come from a push. In a repository you do not run one;
-if the user reports one of them from their deploy, this is how to read it.
+`CATALOG_CONFLICT` only come from a push.
