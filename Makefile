@@ -3,13 +3,16 @@
 # `test` globs tests/*.sh on purpose: a test file that exists but that no CI
 # step names is a test nobody runs, and that is exactly how coverage rots.
 
-.PHONY: help test version-check cli-floor bump release
+.PHONY: help shellcheck test version-check cli-floor bump release
 
 .DEFAULT_GOAL := help
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+shellcheck: ## Check tracked shell scripts for warnings and errors
+	@git ls-files -z '*.sh' '*.bash' | xargs -0 shellcheck --severity=warning --
 
 test: ## Run every contract test in tests/
 	@failed=0; \

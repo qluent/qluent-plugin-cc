@@ -24,13 +24,17 @@
 
 QLUENT_SESSION_DIR="${TMPDIR:-/tmp}/qluent-${UID:-0}-${CLAUDE_CODE_SESSION_ID:-shared}"
 
-QLUENT_CATALOG_FILE="$QLUENT_SESSION_DIR/catalog.json"
-QLUENT_PLAN_FILE="$QLUENT_SESSION_DIR/plan.json"
-QLUENT_PLAN_RESULT_FILE="$QLUENT_SESSION_DIR/plan-result.json"
-QLUENT_QUERY_RESULT_FILE="$QLUENT_SESSION_DIR/query-result.json"
-QLUENT_VIZ_DATA_FILE="$QLUENT_SESSION_DIR/viz-data.json"
-QLUENT_DEEP_DIVE_FILE="$QLUENT_SESSION_DIR/deep-dive-bundle.json"
-QLUENT_TREE_CAPABILITIES_FILE="$QLUENT_SESSION_DIR/tree-capabilities.json"
+# Hooks and commands read these paths after sourcing this file.
+# shellcheck disable=SC2034
+{
+  QLUENT_CATALOG_FILE="$QLUENT_SESSION_DIR/catalog.json"
+  QLUENT_PLAN_FILE="$QLUENT_SESSION_DIR/plan.json"
+  QLUENT_PLAN_RESULT_FILE="$QLUENT_SESSION_DIR/plan-result.json"
+  QLUENT_QUERY_RESULT_FILE="$QLUENT_SESSION_DIR/query-result.json"
+  QLUENT_VIZ_DATA_FILE="$QLUENT_SESSION_DIR/viz-data.json"
+  QLUENT_DEEP_DIVE_FILE="$QLUENT_SESSION_DIR/deep-dive-bundle.json"
+  QLUENT_TREE_CAPABILITIES_FILE="$QLUENT_SESSION_DIR/tree-capabilities.json"
+}
 
 # Create the session directory 0700, or fail with a reason on stderr.
 #
